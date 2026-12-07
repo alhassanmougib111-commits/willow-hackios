@@ -23,10 +23,25 @@ jobs:
           bash common/setup.sh || true
           ls -la
 
+      - name: Download XNU Source
+        run: |
+          mkdir -p xnu-src
+          cd xnu-src
+          curl -L -o xnu-8796.121.2.tar.gz https://github.com/apple-oss-distributions/xnu/archive/refs/tags/xnu-8796.121.2.tar.gz
+          tar -xzf xnu-8796.121.2.tar.gz
+          ls -la
+          ls -la xnu-xnu-8796.121.2 || ls -la xnu-8796.121.2 || true
+
+      - name: Fix XNU Folder Name
+        run: |
+          ls xnu-src/
+          if [ -d "xnu-src/xnu-xnu-8796.121.2" ]; then mv xnu-src/xnu-xnu-8796.121.2 xnu-src/xnu-8796.121.2; fi
+          ls -la xnu-src/xnu-8796.121.2 | head -20
+
       - name: Build Kernel
         run: |
           chmod +x xnu-build.sh
-          WIFI_ATH11K=0 ./xnu-build.sh -j$(nproc) || WIFI_ATH11K=0 ./xnu-build.sh -j4
+          WIFI_ATH11K=0 ./xnu-build.sh -j$(nproc)
 
       - name: Build Userland
         run: |
